@@ -78,6 +78,7 @@ def has_logo(slug):
 class Canvas:
     def __init__(s):
         s.im = Image.new("RGBA", (W*S, H*S), hx(C['bg'])); s.d = ImageDraw.Draw(s.im)
+        s.story_bg = None
     def px(s, v): return int(round(v*S))
     def rrect(s, b, r, fill=None, outline=None, width=1):
         s.d.rounded_rectangle([s.px(v) for v in b], radius=s.px(r), fill=fill, outline=outline, width=s.px(width) if outline else 0)
@@ -124,13 +125,13 @@ class Canvas:
         s.im.alpha_composite(g.filter(ImageFilter.GaussianBlur(s.px(r/2.2))))
     def save(s, path, meta):
         out = s.im.resize((W, H), Image.LANCZOS).convert("RGB"); out.save(path)
-        meta = dict(meta, style="EB SIGNAL", version=VERSION, size=[W, H], file=os.path.basename(path))
+        meta = dict(meta, style="EB SIGNAL", version=VERSION, size=[W, H], file=os.path.basename(path), story_bg=s.story_bg)
         json.dump(meta, open(os.path.splitext(path)[0]+".meta.json", "w"), ensure_ascii=False, indent=1)
         return path
 
 # ---------- shared parts ----------
 def logo_tile(cv, xy, size, slug, pad=0.2, radius=None, wide=True):
-    """White rounded tile + ORIGINAL-colour official logo. Never recolour, never AI-draw.
+    """White rounded tile + ORIGINAL-colour official logo. Never AI-draw. V4.1: sahneye uymazsa logonun zemini/rengi o gorsel icin yapay zeka ile uyumlandirilabilir (kalite kontrol sart).
     Wordmark logos (aspect > 1.6) get a wider tile (2.4x) when wide=True. Returns tile width."""
     x, y = xy; r = size*0.24 if radius is None else radius
     lg = logo(slug).copy(); asp = lg.width/lg.height
@@ -155,8 +156,8 @@ def bg_image(cv, path, fade_to=1180, floor=0.2):
     ov = Image.new("RGBA", cv.im.size, hx(C['bg'])); ov.putalpha(Image.fromarray(a)); cv.im.alpha_composite(ov)
 
 def top(cv, tag, stamp=None, stamp_col=None):
-    cv.rect((M, 60, M+56, 66), hx(C['ember']))
-    cv.text((M+72, 63), tag.upper(), font('mono', 22, 700), hx(C['ember']), "lm")
+    # V4.1: sabit ember ust cubuk kaldirildi; etiket notr renkte
+    cv.text((M, 63), tag.upper(), font('mono', 22, 700), hx(C['soft']), "lm")
     if stamp:
         col = hx(stamp_col or C['amber']); f = font('mono', 20, 700); w = cv.tw(stamp, f)+36
         cv.rrect((W-M-w, 46, W-M, 80), 17, outline=col, width=2); cv.text((W-M-w/2, 63), stamp, f, col, "mm")
@@ -176,10 +177,32 @@ def stamp_of(d):
     if d.get("example"): return "ÖRNEK VERİ" if d.get("example") is True else d["example"]
     return d.get("stamp")
 
+# ---------- V4.1 (17.12.2026, Dogukan): habere ozel arka plan zorunlu ----------
+LEGACY_BG = re.compile(r"^(ember|datacenter)_\d+\.", re.I)
+def story_bg(d, template):
+    """V4.1: every card needs a story-specific background (`bg`: path or URL of an AI-edited source image
+    or a scene generated for this story). The old fixed dark EB SIGNAL background and the stock ember
+    backgrounds are no longer allowed. Legacy output only with "legacy_ok": true AND the example flag."""
+    bg = d.get("bg")
+    legacy = bool(d.get("legacy_ok")) and bool(d.get("example"))
+    if legacy: return None
+    if not bg:
+        raise SystemExit(f"V4.1: {template} icin 'bg' zorunlu. Habere ozel arka plan ver (kaynak gorseli yapay zeka ile duzenle veya sifirdan uret). Sabit koyu EB SIGNAL zemini kullanilmaz.")
+    if LEGACY_BG.match(os.path.basename(str(bg))):
+        raise SystemExit(f"V4.1: '{bg}' eski stok arka plan. Habere ozel bir arka plan kullan.")
+    return bg
+
+def apply_story_bg(cv, d, template, fade_to=1600, floor=0.45):
+    bg = story_bg(d, template)
+    if not bg: return
+    p = _fetch(bg) if str(bg).startswith("http") else bg
+    bg_image(cv, p, fade_to=fade_to, floor=floor)
+    cv.story_bg = str(bg)
+
 # ---------- T1 NEWS ----------
 def t1(d, out):
     cv = Canvas()
-    if d.get("bg"): bg_image(cv, d["bg"])
+    apply_story_bg(cv, d, "T1", fade_to=1180, floor=0.2)
     top(cv, d.get("tag", "HABER"), stamp_of(d))
     tw = any_tile(cv, (M, 150), 112, d.get("logo"), d.get("company", ""))
     if has_logo(d.get("logo")): cv.text((M+tw+24, 206), d.get("meta", ""), font('body', 24, 500), hx(C['muted']), "lm")   # logo shown: never repeat the brand name
@@ -199,7 +222,7 @@ def t1(d, out):
 
 # ---------- T2 BENCHMARK ----------
 def t2(d, out):
-    cv = Canvas(); top(cv, d.get("tag", "BENCHMARK"), stamp_of(d))
+    cv = Canvas(); apply_story_bg(cv, d, "T2"); top(cv, d.get("tag", "BENCHMARK"), stamp_of(d))
     cv.rich(M, 112, d["title"], d.get("highlight"), font("head", 60, 700), 1150, 70, 2)
     hib = d.get("higher_is_better", True)
     sub = plain(d.get("subtitle", "")) + ("  ·  " if d.get("subtitle") else "") + ("yüksek olan daha iyi" if hib else "düşük olan daha iyi")
@@ -227,7 +250,7 @@ def t2(d, out):
 # ---------- T3 VERSUS ----------
 def t3(d, out):
     """metrics: [{label, values:[a,b] (numbers), display:[str,str], better:'higher'|'lower'|'none'}]"""
-    cv = Canvas(); top(cv, d.get("tag", "KARŞILAŞTIRMA"), stamp_of(d))
+    cv = Canvas(); apply_story_bg(cv, d, "T3"); top(cv, d.get("tag", "KARŞILAŞTIRMA"), stamp_of(d))
     cv.rich(M, 104, d["title"], d.get("highlight"), font('head', 60, 700), 1456, 70, 1)
     cv.text((M, 186), plain(d.get("subtitle", "")), font('body', 28, 400), hx(C['muted']))
     cw, y0, y1 = 690, 250, 784
@@ -261,7 +284,7 @@ def t3(d, out):
 # ---------- T4 LEAK / SCREENSHOT ----------
 def t4(d, out):
     """Left: claim + status; right: screenshot frame. highlight_box = [x0,y0,x1,y1] in screenshot px."""
-    cv = Canvas(); top(cv, d.get("tag", "SIZINTI"), stamp_of(d) or d.get("status_stamp"), )
+    cv = Canvas(); apply_story_bg(cv, d, "T4"); top(cv, d.get("tag", "SIZINTI"), stamp_of(d) or d.get("status_stamp"), )
     lx, lw = M, 600
     st = d.get("status", "Doğrulanmadı"); sf = font('mono', 20, 700); sw = cv.tw(st.upper(), sf)+40
     cv.rrect((lx, 140, lx+sw, 180), 20, fill=hx("#2A2312"), outline=hx(C['amber']), width=2)
@@ -295,7 +318,7 @@ def t4(d, out):
 # ---------- T5 BIG NUMBER ----------
 def t5(d, out):
     cv = Canvas()
-    if d.get("bg"): bg_image(cv, d["bg"], fade_to=1500, floor=0.35)
+    apply_story_bg(cv, d, "T5", fade_to=1500, floor=0.35)
     top(cv, d.get("tag", "RAKAM"), stamp_of(d))
     tw = any_tile(cv, (M, 140), 88, d.get("logo"), d.get("company", ""), radius=20)
     if has_logo(d.get("logo")): cv.text((M+tw+24, 184), d.get("meta", ""), font('body', 24, 500), hx(C['muted']), "lm")
@@ -321,7 +344,7 @@ def t5(d, out):
 # ---------- T6 QUOTE ----------
 def t6(d, out):
     cv = Canvas()
-    if d.get("bg"): bg_image(cv, d["bg"], fade_to=1600, floor=0.55)
+    apply_story_bg(cv, d, "T6", fade_to=1600, floor=0.55)
     top(cv, d.get("tag", "ALINTI"), stamp_of(d))
     qf = font('head', 54, 600)
     nlines = len(cv.layout(d["quote"], d.get("highlight"), qf, 1250))
@@ -412,7 +435,8 @@ def t8(d, out):
     # --- background: topical photo / AI scene, graded dark. Default ember bg. No faces in backdrops.
     bgp = _fetch(d["bg"]) if d.get("bg") and str(d["bg"]).startswith("http") else None
     if not bgp:
-        name = d.get("bg") or "ember_01.jpg"
+        story_bg(d, "T8")
+        name = d.get("bg") or "ember_01.jpg"   # yalniz legacy_ok + example ile buraya gelinir
         bgp = name if os.path.exists(name) else os.path.join(ROOT, "bg", name)
     bg = _cover(Image.open(bgp).convert("RGB"), (CW, CH))
     arr = np.asarray(bg).astype(np.float32)/255; lum = arr.mean(axis=2, keepdims=True)
@@ -506,7 +530,7 @@ def t7(d, out):
     items = d["items"][:6]
     if len(d["items"]) > 6: raise SystemExit("T7 en fazla 6 madde")
     if sum(1 for it in items if it.get("top")) > 1: raise SystemExit("T7: tek ember vurgu (yalnız bir madde top)")
-    cv = Canvas()
+    cv = Canvas(); apply_story_bg(cv, d, "T7")
     stamp = stamp_of(d) or " · ".join(x for x in (d.get("issue"), d.get("range")) if x) or None
     top(cv, d.get("tag", "BU HAFTA AI'DA"), stamp, None if stamp_of(d) else C['muted'])
     cv.rich(M, 108, d["title"], d.get("highlight"), font('head', 52, 700), 1456, 62, 1)

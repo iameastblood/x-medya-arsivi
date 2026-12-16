@@ -9,6 +9,12 @@
 Kural: her değişiklik VERSION'ı artırır. MAJOR = şablon yapısı/palet değişimi, MINOR = yeni şablon veya yeni alan, PATCH = ölçü/renk ince ayarı, logo ekleme.
 Haftada en fazla 1-2 değişiklik, Doğukan onayından sonra. Her satır: tarih, sürüm, ne değişti, neden (hangi veri).
 
+## 2.0.0 · 2026-12-17 (V4.1 görsel sistemi, Doğukan onaylı)
+- MAJOR: tek tip koyu EB SIGNAL görünümü kullanım dışı. `render.py`/`ebstyle.py` her şablonda habere özel `bg` ister; `bg` yoksa veya stok `ember_NN`/`datacenter_NN` verilirse durur. Eski görünüm yalnız `"legacy_ok": true` + örnek damgasıyla.
+- Sabit ember üst çubuk kaldırıldı, etiket nötr.
+- Video filigranı: `@eastblood_tr` yanındaki nabız atan turuncu nokta ve altındaki ember çizgi kaldırıldı.
+- `EB_SIGNAL_SPEC.md`: koyu zemin + ember arka plan tarifi ve tek tip koyu düzen deprecated; logo zemin/renk uyumlaması görsel bazında serbest.
+
 ## 1.5.1 · 2026-12-01
 - PATCH: logo eklendi: `neutree` (Neutree, resmi repo github.com/neutree-ai/neutree assets/logo.png). Koyu lacivert ikon; açık karo için lacivert, koyu zemin için `-white` beyaz silüet (kaynak 160 px, 512 px'e ölçeklendi). Güncelleme Protokolü "Logo eksik: Neutree" satırı.
 

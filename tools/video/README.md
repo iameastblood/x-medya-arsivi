@@ -33,7 +33,7 @@ Gerçek görüntü önceliklidir; slayt videosu günlük alışkanlık olmaz (sp
 ## Görünüm (kural)
 - Altyazı **tek dil, kutusuz**: Inter 700, ~38-41 px, ince koyu kontur + yumuşak gölge, 1-2 anahtar kelime ember (800). İki satırı geçmez. Her altyazı kelime kelime blur+yükselme ile girer, blur ile çıkar.
 - Başlık kartı: panel soldan açılır, ember çubuk iner, logo yaylanarak gelir, başlık kelime kelime girer; çıkış hızlı blur+kayma.
-- Filigran `@eastblood_tr` alt orta: yumuşak giriş, ember çizgi, nabız atan nokta, ~9 sn'de bir ışık süpürmesi, sonda çıkış. Her zaman okunur (kontur), altyazı üstünde durur.
+- Filigran `@eastblood_tr` alt orta, sade: yumuşak giriş, ~9 sn'de bir ışık süpürmesi, sonda çıkış. Yanında turuncu/ember nokta yok, altındaki ember çizgi yok (V4.1, 17.12.2026, Doğukan). Her zaman okunur (kontur), altyazı üstünde durur.
 
 ## Dil ve okunuş (kural, 27 Kas 2026)
 - **Kısaltma hedef dilin harf adıyla yazılır.** Türkçe ses Latin kısaltmayı Türkçe harf adıyla okuyor: "Ge Pe Te" yazarsan seslendirme "ge pe te" der, video amatör durur. İngilizce okunan kısaltmalar İngilizce harf adıyla, Türkçe imlayla yazılır: GPT → **Ci Pi Ti**, AI → **Ey Ay**, API → **Ey Pi Ay**, LLM → **El El Em**, CPU → **Si Pi Yu**, GPU → **Ci Pi Yu**, CEO → **Si İ Ou**, X → **Eks**. Sürüm ve sayı Türkçe kalır: 6.2 → "altı nokta iki".

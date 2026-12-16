@@ -2,14 +2,22 @@
 @eastblood_tr ortak görsel standardı. X Marabası, Manus, Orva görsel üretmeden önce bunu okur.
 Referans kod: `ebstyle.py` + `render.py`. Ölçüler mantıksal piksel (render 2x yapılıp küçültülür).
 
+> **V4.1 (17.12.2026, Doğukan onaylı): ESKİ ŞABLON GÖRÜNÜMÜ KULLANIM DIŞI.** @eastblood_tr görsel kurallarının geçerli kaynağı ikinci beyindeki `🏰 300-Projects/X-Icerik-Merkezi/SPEC.md` bölüm 1d (madde 18-27) ve `kurallar/gorsel.md` V4.1 bölümüdür. Bu dosyadaki sabit koyu zemin (#0A0C10), ember/turuncu ışık, tek tip koyu düzen (T1-T8), sabit ember üst çubuk ve bölüm 7'deki sabit arka plan tarifi **V4.1 ile kullanımdan kaldırıldı (deprecated)**. Yeni kurallar:
+> - Arka plan habere özeldir: kaynak görsel yapay zekâ ile düzenlenip arka plana çevrilir, görsel yoksa habere özel sahne sıfırdan üretilir, birden fazla haber tek kompozisyonda birleşir. Kıyaslama/benchmark tablolarında da zemin habere uygun olur.
+> - `render.py` artık her şablonda habere özel `bg` ister; `bg` yoksa veya `bg/ember_NN` / `bg/datacenter_NN` stok arka planı verilirse hata verir. Eski görünüm yalnız `"legacy_ok": true` + örnek damgasıyla, yayın dışı örnek için üretilebilir.
+> - Logo seti kullanılır; logo sahneye uymazsa logonun zemini veya rengi o görsel için yapay zekâ ile sahneye uyumlandırılabilir, kalite kontrolden geçmezse yeniden yapılır. Kütüphanedeki kaynak logo dosyası değişmez.
+> - Rakam ve metin yapay zekâya çizdirilmez, gerçek değerler üstüne konur. Gerçek yüz, ürün ve ekran görüntüleri değiştirilmez.
+> - `@eastblood_tr` filigranı sade; yanında turuncu nokta yok (video filigranındaki nabız atan nokta ve ember çizgi de kaldırıldı).
+> - Art arda iki post aynı palet veya düzeni kullanmaz.
+
 ## 1. Değişmez kurallar
 1. Boyut her zaman **1600x900 (16:9)**. Başka oran yok.
-2. Şirket/lab/ürün varsa **gerçek logo** `logos/` klasöründen gelir (logos.csv). Logo yapay zekâ ile ASLA çizilmez, yeniden boyanmaz. Logo yoksa: **logoyu sen ekle** (bkz. 10. Logo kütüphanesi büyür); ekleyemezsen harf karosu + şirket adı (yalnız logo yoksa) ve Güncelleme Protokolü'ne not düş.
+2. Şirket/lab/ürün varsa **gerçek logo** `logos/` klasöründen gelir (logos.csv). Logo yapay zekâ ile ASLA çizilmez. (V4.1: logo sahneye uymazsa o görsel için zemini veya rengi yapay zekâ ile uyumlandırılabilir; kalite kontrolden geçmezse yeniden yapılır.) Logo yoksa: **logoyu sen ekle** (bkz. 10. Logo kütüphanesi büyür); ekleyemezsen harf karosu + şirket adı (yalnız logo yoksa) ve Güncelleme Protokolü'ne not düş.
 3. Yapay zekâ sadece **arka plan** üretir (bkz. 6). Yazı, logo, şekil, filigran kodla (render.py) basılır.
 4. **Rakam uydurulmaz.** Her rakam resmi kaynaktan. Resmi veri yoksa grafik (T2/T3/T5) yapılmaz.
 5. **Kaynak satırı görselin içinde** (sol alt "Kaynak: ..."). render.py `source` ve `date` olmadan çalışmaz.
-6. `@eastblood_tr` pill'i alt ortada, render.py otomatik basar. Elle değiştirme.
-7. Tek ember vurgu: görselde ember sadece kazanan değer / anahtar ifade / imza çubuğu. Gerisi nötr.
+6. `@eastblood_tr` pill'i alt ortada, render.py otomatik basar. Elle değiştirme. Filigran sadedir, yanında turuncu nokta olmaz (V4.1).
+7. Tek ember vurgu: görselde ember sadece kazanan değer / anahtar ifade / imza çubuğu. Gerisi nötr. (V4.1: imza çubuğu kaldırıldı; palet habere göre seçilir.)
 8. Türkçe metin: **em dash (—) yok** (render.py reddeder), "kanka" yok, başlık bir **bulgu cümlesi** (fiil içerir: "X, Y'de önde", "Fiyat yarıya indi"). Soru başlığı yok.
 9. Örnek/sahte veri sadece `"example": true` ile, sarı ÖRNEK damgası çıkar. Damgalı görsel yayınlanmaz.
 
@@ -22,12 +30,12 @@ Başlık Space Grotesk 700 (T1 80px, diğerleri 60px) · Gövde Inter 400-600 (2
 Okunacak hiçbir metin 22px altında olmaz.
 
 ## 4. Ortak çerçeve
-- Kenar boşluğu 72px. Üst: ember çubuk 56x6 @ (72,60) + mono etiket x=144 y=63. Sağ üst opsiyonel damga.
+- Kenar boşluğu 72px. Üst: ~~ember çubuk 56x6 @ (72,60)~~ (V4.1 ile kaldırıldı) + nötr mono etiket x=72 y=63. Sağ üst opsiyonel damga.
 - Alt bant: çizgi y=804; sol kaynak (Inter 22, max 520px, taşarsa …); orta `@eastblood_tr` pill (h52, y 826-878); sağ tarih ("27 Kas 2026").
 - **Logo varsa marka adı yazılmaz** (T1-T8): logo ile aynı marka adını yanına bir daha basma. Wordmark logo adı zaten içerir; yalnız sembol olan logoda da ad yazılmaz. Marka adı sadece logo yokken (harf karosu) basılır. T2'de satırın model adı kalır, altına şirket satırı konmaz; T3'te kart adı marka adıyla aynıysa yalnız model/alt satır yazılır (kart adı = model/ürün adı olmalı). `meta` satırı (ör. "Resmi duyuru · 27 Kas") logonun yanında kalabilir.
 - Logo karosu: açık #F5F6F8 yuvarlak kare (radius %24), orijinal renkli logo %18-20 iç boşlukla. Wordmark (en/boy > 1.6) T1/T5/T6'da 2.4x geniş karo; T2/T3'te sembol logosu kullan.
 
-## 5. Şablonlar ve JSON alanları (örnekler: examples/t*.json)
+## 5. Şablonlar ve JSON alanları (örnekler: examples/t*.json) [V4.1: tek tip koyu düzen kullanım dışı; şablonlar yalnız habere özel `bg` üstüne tablo/yazı bindirmek için isteğe bağlı]
 | ID | Ne zaman | Yerleşim | Zorunlu JSON |
 |---|---|---|---|
 | T1 Haber | Şirket duyurusu, ürün, olay | AI arka plan + sol koyu gradyan; logo 112 @(72,150); başlık 80px y=330 max 3 satır/880px, *vurgu* ember; alt metin 32px max 2 satır; max 3 çip | logo, company, headline, source, date (+meta, highlight, sub, chips, bg) |
@@ -52,7 +60,9 @@ Okunacak hiçbir metin 22px altında olmaz.
 7. Şirket yok, rakam yok -> görselsiz metin postu. Görsel şartsa T1 (logo alanında konunun baş harfiyle harf karosu, otomatik).
 Video kapakları da T1 düzeninde.
 
-## 7. Yapay zekâ arka plan tarifi (tutarlılık için sabit)
+## 7. Yapay zekâ arka plan tarifi (tutarlılık için sabit) [V4.1 ile KULLANIM DIŞI]
+
+**V4.1 (17.12.2026):** Aşağıdaki sabit koyu + ember-turuncu tarif ve `bg/` içinden hazır arka plan seçimi kullanımdan kaldırıldı. Arka plan her habere özel hazırlanır: kaynak görsel varsa yapay zekâ ile düzenlenir, yoksa habere özel sahne üretilir. Ortak şart yalnız şu: arka planda bozuk yazı, uydurma logo veya yüz olmaz; 16:9.
 Önce `bg/` içindeki hazır arka planları kullan. Yeni arka plan gerekiyorsa bu prompt aynen kullanılır, sadece [KONU] değişir:
 > Abstract dark cinematic background, deep near-black navy base (#0A0C10), soft ember-orange and crimson light bloom from the lower right corner, faint thin grid lines, a few translucent glass geometric shapes, subtle hint of [KONU: ör. chips / servers / neural network] as abstract forms, shallow depth of field, premium editorial tech look. Left 60% of frame empty and dark. Absolutely no text, letters, numbers, logos, faces or people. 16:9.
 Kontrol: arka planda yazı/logo/yüz çıktıysa at, yeniden üret. Yeni iyi arka planlar `bg/` klasörüne `ember_NN.jpg` olarak eklenir (PATCH sürüm).

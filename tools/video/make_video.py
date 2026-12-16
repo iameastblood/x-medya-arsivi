@@ -323,22 +323,18 @@ window.__timelines["subs"]=tl;
 #root{{position:absolute;inset:0}}
 #m-wrap{{position:absolute;left:0;width:1920px;bottom:34px;display:flex;justify-content:center;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}}
 #m-box{{position:relative;display:flex;align-items:center;gap:14px;opacity:0}}
-#m-dot{{width:11px;height:11px;border-radius:50%;background:#FF5A36;box-shadow:0 0 12px rgba(255,90,54,.8)}}
 .mt{{font:600 31px 'EBGrotesk',sans-serif;letter-spacing:.045em;white-space:nowrap}}
 #m-base{{color:#F5F6F8;-webkit-text-stroke:3.5px rgba(10,12,16,.9);paint-order:stroke fill}}
-#m-shine{{position:absolute;left:25px;top:0;color:transparent;background:linear-gradient(100deg,transparent 38%,rgba(255,150,120,.95) 50%,transparent 62%);background-size:300% 100%;background-position:110% 0;-webkit-background-clip:text;background-clip:text}}
-#m-line{{position:absolute;left:25px;right:0;bottom:-9px;height:2px;background:#FF5A36;transform-origin:50% 50%;transform:scaleX(0);border-radius:2px}}
+#m-shine{{position:absolute;left:0;top:0;color:transparent;background:linear-gradient(100deg,transparent 38%,rgba(255,150,120,.95) 50%,transparent 62%);background-size:300% 100%;background-position:110% 0;-webkit-background-clip:text;background-clip:text}}
+#m-line{{display:none}}
 </style>
 <div id="root" data-composition-id="mark" data-width="1920" data-height="1080">
- <div id="m-wrap"><div id="m-box"><div id="m-dot"></div><div class="mt" id="m-base">@eastblood_tr</div><div class="mt" id="m-shine" data-layout-allow-overlap data-layout-allow-occlusion>@eastblood_tr</div><div id="m-line"></div></div></div>
+ <div id="m-wrap"><div id="m-box"><div class="mt" id="m-base">@eastblood_tr</div><div class="mt" id="m-shine" data-layout-allow-overlap data-layout-allow-occlusion>@eastblood_tr</div><div id="m-line"></div></div></div>
 </div>
 <script>
 const tl=gsap.timeline({{paused:true}});
 tl.set("#m-shine",{{backgroundPosition:"110% 0"}},0);
 tl.fromTo("#m-box",{{opacity:0,y:22,filter:"blur(8px)"}},{{opacity:0.94,y:0,filter:"blur(0px)",duration:0.95,ease:"expo.out"}},0.9);
-tl.fromTo("#m-line",{{scaleX:0}},{{scaleX:1,duration:0.8,ease:"power3.out"}},1.25);
-tl.to("#m-line",{{opacity:0.45,duration:0.6,ease:"power2.out"}},2.2);
-tl.fromTo("#m-dot",{{scale:1,opacity:1}},{{scale:1.3,opacity:0.7,duration:0.9,ease:"sine.inOut",yoyo:true,repeat:{reps}}},1.8);
 {sw}
 tl.to("#m-box",{{opacity:0,y:8,filter:"blur(6px)",duration:0.5,ease:"power2.in"}},{total-0.6:.3f});
 tl.set("#m-box",{{opacity:0,visibility:"hidden"}},{total-0.02:.3f});
